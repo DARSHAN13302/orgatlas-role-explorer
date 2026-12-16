@@ -27,6 +27,7 @@ jobs:
       # action negotiates SHA-1 and cannot clone it, so materialize the exact
       # commit tree via GitHub's authenticated REST API instead.
       - name: Download committed source through GitHub API
+        working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
