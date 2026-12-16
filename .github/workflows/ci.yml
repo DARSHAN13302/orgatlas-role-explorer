@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,16 +18,78 @@ jobs:
       run:
         working-directory: src
     steps:
-      - name: Check out source
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+
+      # This repository uses Git SHA-256 object IDs. The standard checkout
+      # action negotiates SHA-1 and cannot clone it, so materialize the exact
+      # commit tree via GitHub's authenticated REST API instead.
+      - name: Download committed source through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_COMMIT_SHA: ${{ github.sha }}
+          GH_API_URL: ${{ github.api_url }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs/promises');
+          const path = require('node:path');
+
+          const token = process.env.GH_TOKEN;
+          const repository = process.env.GH_REPOSITORY;
+          const commitSha = process.env.GH_COMMIT_SHA;
+          const apiBase = process.env.GH_API_URL || 'https://api.github.com';
+
+          if (!token || !repository || !commitSha) {
+            throw new Error('Missing GitHub API environment configuration.');
+          }
+
+          async function getJson(url) {
+            const response = await fetch(url, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+            });
+            if (!response.ok) {
+              throw new Error(`GitHub API request failed: ${response.status} ${response.statusText}`);
+            }
+            return response.json();
+          }
+
+          const [owner, repo] = repository.split('/');
+          const treeUrl = `${apiBase}/repos/${owner}/${repo}/git/trees/${commitSha}?recursive=1`;
+          const tree = await getJson(treeUrl);
+
+          if (tree.truncated) {
+            throw new Error('GitHub returned a truncated source tree; refusing partial verification.');
+          }
+
+          const workspace = path.resolve(process.env.GITHUB_WORKSPACE);
+          let written = 0;
+
+          for (const entry of tree.tree) {
+            if (entry.type !== 'blob') continue;
+            const destination = path.resolve(workspace, entry.path);
+            if (!destination.startsWith(workspace + path.sep)) {
+              throw new Error(`Unsafe repository path: ${entry.path}`);
+            }
+
+            const blob = await getJson(`${apiBase}/repos/${owner}/${repo}/git/blobs/${entry.sha}`);
+            if (blob.encoding !== 'base64') {
+              throw new Error(`Unexpected blob encoding for ${entry.path}`);
+            }
+
+            await fs.mkdir(path.dirname(destination), { recursive: true });
+            await fs.writeFile(destination, Buffer.from(blob.content, 'base64'));
+            written += 1;
+          }
+
+          console.log(`Downloaded ${written} committed files for ${commitSha}.`);
+          NODE
 
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
