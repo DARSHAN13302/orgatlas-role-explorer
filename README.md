@@ -40,7 +40,7 @@ orgatlas-role-explorer/
 - Node.js 22 or newer
 - npm (bundled with Node.js)
 
-The deployed application has no runtime npm dependencies. The API uses Node.js built-ins and a local JSON data file.
+The deployed application has no runtime npm dependencies. The API uses Node.js built-ins and a local JSON data file. The Vercel build copies the static frontend into `src/public/`; API handlers remain in `src/api/`.
 
 ## Run locally
 
@@ -58,6 +58,7 @@ Run from `src/`:
 ```bash
 npm ci
 npm test
+npm run build
 npm run security-check
 npm audit --audit-level=high
 ```
@@ -77,7 +78,7 @@ Write methods are rejected by the read-only endpoints.
 
 ## Deploy on Vercel
 
-The Vercel project root should be set to `src/`. Connect the GitHub repository `DARSHAN13302/orgatlas-role-explorer` and deploy the `main` branch. Vercel can then build and deploy subsequent pushes automatically. Keep any future secrets in Vercel Environment Variables; never commit `.env` files or tokens.
+The Vercel project root should be set to `src/`. The build command is `npm run build` and the output directory is `public`. Connect the GitHub repository `DARSHAN13302/orgatlas-role-explorer` and deploy the `main` branch. Vercel can then build and deploy subsequent pushes automatically. Keep any future secrets in Vercel Environment Variables; never commit `.env` files or tokens.
 
 ## Security notes
 

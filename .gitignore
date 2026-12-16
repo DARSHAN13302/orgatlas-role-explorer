@@ -3,6 +3,7 @@ node_modules/
 coverage/
 dist/
 build/
+src/public/
 .nyc_output/
 
 # Environment and secrets
