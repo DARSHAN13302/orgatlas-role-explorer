@@ -1,0 +1,28 @@
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+build/
+.nyc_output/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Vercel local configuration
+.vercel/
+
+# Logs and local files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore company roles, responsibilities, reporting lines, skills and tools. Search roles and use optional read-aloud support.">
+    <meta name="theme-color" content="#fff6d5">
+    <title>OrgAtlas: meet every role</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Meet the company!</h1>
+      <p>Tap a role and I will read it to you, slowly and cheerfully.</p>
+      <label class="sr-only" for="q">Search roles, tools or skills</label>
+      <input id="q" type="search" placeholder="Search a role, tool or skill" autocomplete="off" aria-label="Search roles, tools or skills">
+      <section id="panel" hidden aria-labelledby="role-heading">
+        <div class="panel-actions">
+          <button id="play" type="button">▶ Listen again</button>
+          <button id="stop" type="button">■ Stop</button>
+        </div>
+        <div id="info" aria-live="polite"></div>
+      </section>
+      <section id="grid" aria-label="Company roles" aria-live="polite"></section>
+      <p class="note">Pay figures are rough 2026 estimates for India and vary widely by company and city. Every role deserves the same respect; what differs is the power to decide.</p>
+    </main>
+  </body>
+</html>
