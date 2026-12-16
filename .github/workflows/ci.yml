@@ -35,8 +35,8 @@ jobs:
           GH_API_URL: ${{ github.api_url }}
         run: |
           node <<'NODE'
-          const fs = require('node:fs/promises');
-          const path = require('node:path');
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
 
           const token = process.env.GH_TOKEN;
           const repository = process.env.GH_REPOSITORY;
