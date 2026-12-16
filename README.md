@@ -1,5 +1,9 @@
 # OrgAtlas — Role Explorer
 
+[![Live Website](https://img.shields.io/badge/Live%20Website-Open%20OrgAtlas-brightgreen?style=for-the-badge)](https://orgatlas-role-explorer.vercel.app)
+
+**Live website:** https://orgatlas-role-explorer.vercel.app
+
 OrgAtlas is a searchable guide to common company roles. It explains reporting relationships, decision rights, responsibilities, contributions, indicative pay, skills, tools, and related titles across software and hardware organisations.
 
 The application data contains 24 role profiles with 13 fields per profile. Pay ranges are rough 2026 India estimates, not verified compensation benchmarks or an offer of employment. They vary by company, city, sector, seniority, and experience.
@@ -75,6 +79,12 @@ The project intentionally has no runtime dependencies. Security checks reduce ri
 | HEAD | `/api/health` | Returns headers only |
 
 Write methods are rejected by the read-only endpoints.
+
+## Live deployment
+
+Production website: **[https://orgatlas-role-explorer.vercel.app](https://orgatlas-role-explorer.vercel.app)**
+
+The production deployment is hosted on Vercel and serves the application from the `main` branch source.
 
 ## Deploy on Vercel
 
